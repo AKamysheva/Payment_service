@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17
+    container_name: db_payouts
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - ./payment_service/.env
+
+  redis:
+    image: "redis:alpine"
+    container_name: redis_payouts
+    volumes:
+      - redis_data:/data
+
+  web:
+    image: payment_service:latest
+    container_name: web_payment_service
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+    env_file:
+      - ./payment_service/.env
+    command: bash -c "poetry run python manage.py migrate && poetry run python manage.py runserver 0.0.0.0:8050"
+    ports:
+      - "8050:8050"
+
+  celery:
+    image: payment_service:latest
+    container_name: celery-workers
+    command: poetry run celery -A payment_service worker -l info
+    depends_on:
+      - redis
+      - db
+    env_file:
+      - ./payment_service/.env
+
+
+volumes:
+  postgres_data:
+  redis_data:
+
