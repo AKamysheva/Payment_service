@@ -19,13 +19,13 @@
 ## Установка
 1. Клонируем репозиторий:
    ```
-   https://github.com/AKamysheva/permant_service.git
+   https://github.com/AKamysheva/Payment_service.git
    ```
 
 2. Создаем .env file (пример ниже)
 3. Build and start the Containers:
    ```
-   docker build -t permant_service .
+   docker build -t payment_service .
    docker-compose up -d
    ```
 .env File Example
